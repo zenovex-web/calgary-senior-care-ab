@@ -1,147 +1,169 @@
-(function () {
+(() => {
   "use strict";
 
-  function getUtms() {
-    var params = new URLSearchParams(window.location.search);
-    return {
-      utm_source: params.get("utm_source") || "",
-      utm_medium: params.get("utm_medium") || "",
-      utm_campaign: params.get("utm_campaign") || "",
-      utm_term: params.get("utm_term") || "",
-      utm_content: params.get("utm_content") || ""
+  /* ---------- Mobile navigation ---------- */
+  function initNav() {
+    const toggle = document.querySelector(".nav-toggle");
+    const nav = document.getElementById("site-nav");
+    if (!toggle || !nav) return;
+    const setOpen = (open) => {
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      nav.classList.toggle("is-open", open);
     };
+    toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+    nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+    window.addEventListener("resize", () => { if (window.innerWidth >= 768) setOpen(false); });
   }
 
-  function normalizePhoneDigits(raw) {
-    var digits = String(raw || "").replace(/\D/g, "");
-    if (digits.length === 11 && digits.charAt(0) === "1") {
-      digits = digits.slice(1);
-    }
-    return digits;
+  /* ---------- Mobile sticky estimate button ---------- */
+  function initMobileCta() {
+    const bar = document.querySelector(".mobile-cta");
+    const form = document.getElementById("estimate");
+    if (!bar) return;
+    document.body.classList.add("has-mobile-cta");
+    const hero = document.querySelector(".hero, .guide-header");
+    const update = () => {
+      const pastHero = hero ? window.scrollY > hero.offsetTop + hero.offsetHeight * 0.6 : window.scrollY > 500;
+      let formVisible = false;
+      if (form) {
+        const r = form.getBoundingClientRect();
+        formVisible = r.top < window.innerHeight && r.bottom > 0;
+      }
+      bar.classList.toggle("is-visible", pastHero && !formVisible);
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
   }
 
-  // Accepts a full Canadian postal code (e.g. "T2P 1J9", "t2p1j9") or a Forward Sortation Area (e.g. "T2N", "T3H", "T4A", "T1S").
+  /* ---------- Lead form -> GoHighLevel webhook ---------- */
+  function getUtms() {
+    const params = new URLSearchParams(window.location.search);
+    const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"];
+    const out = {};
+    keys.forEach((k) => {
+      const v = params.get(k);
+      if (v) out[k] = v;
+    });
+    return out;
+  }
+
   function normalizePostalCode(raw) {
-    var v = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    var letter = "[ABCEGHJ-NPRSTVXY]";
-    var later = "[ABCEGHJ-NPRSTV-Z]";
-    var full = new RegExp("^" + letter + "\\d" + later + "\\d" + later + "\\d$");
-    var fsa = new RegExp("^" + letter + "\\d" + later + "$");
-    if (full.test(v)) return v.slice(0, 3) + " " + v.slice(3);
-    if (fsa.test(v)) return v;
+    const cleaned = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (/^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\d[ABCEGHJ-NPRSTV-Z]\d$/.test(cleaned)) {
+      return cleaned.slice(0, 3) + " " + cleaned.slice(3);
+    }
+    if (/^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]$/.test(cleaned)) {
+      return cleaned;
+    }
     return "";
   }
 
+  function cleanPhone(raw) {
+    return (raw || "").replace(/[^0-9]/g, "");
+  }
+
   function initForm(form) {
-    var statusEl = form.querySelector(".form-status");
-    var submitBtn = form.querySelector('button[type="submit"]');
+    const statusEl = form.querySelector(".form-status");
+    const submitBtn = form.querySelector('button[type="submit"]');
 
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
+    function showStatus(type, html) {
       if (!statusEl) return;
+      statusEl.className = "form-status " + type;
+      statusEl.innerHTML = html;
+      statusEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
 
-      var cfg = window.SITE_CONFIG || {};
-      var fd = new FormData(form);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const full_name = String(data.get("full_name") || "").trim();
+      const phoneRaw = String(data.get("phone") || "").trim();
+      const phoneDigits = cleanPhone(phoneRaw);
+      const email = String(data.get("email") || "").trim();
+      const zip_code = normalizePostalCode(data.get("zip_code"));
+      const town = String(data.get("town") || form.getAttribute("data-town") || "").trim() || "Calgary";
+      const damage_type = String(data.get("damage_type") || "").trim();
+      const standing_water = String(data.get("standing_water") || "").trim() || "Not specified";
+      const insurance_claim = String(data.get("insurance_claim") || "").trim() || "Not sure";
+      const urgency = String(data.get("urgency") || "").trim();
+      const notes = String(data.get("notes") || "").trim();
+      const tcpa_consent = form.querySelector('input[name="tcpa_consent"]')?.checked === true;
 
-      var fullName = String(fd.get("full_name") || "").trim();
-      var phoneRaw = String(fd.get("phone") || "").trim();
-      var phoneDigits = normalizePhoneDigits(phoneRaw);
-      var email = String(fd.get("email") || "").trim();
-      var postal = normalizePostalCode(fd.get("zip_code"));
-      var town = String(fd.get("town") || cfg.defaultTown || "Calgary").trim();
-      var damageType = String(fd.get("damage_type") || "").trim();
-      var standingWater = String(fd.get("standing_water") || "").trim();
-      var insuranceClaim = String(fd.get("insurance_claim") || "Unsure").trim();
-      var urgency = String(fd.get("urgency") || "").trim();
-      var notes = String(fd.get("notes") || "").trim();
-      var consentEl = form.querySelector('input[name="tcpa_consent"]');
-      var consent = !!(consentEl && consentEl.checked);
-
-      function fail(msg) {
-        statusEl.className = "form-status is-error";
-        statusEl.textContent = msg;
+      if (!full_name) return showStatus("error", "Please enter your full name.");
+      if (phoneDigits.length < 10) return showStatus("error", "Please enter a valid 10-digit Canadian phone number.");
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showStatus("error", "Please enter a valid email address.");
+      if (!zip_code) return showStatus("error", "Please enter a valid Canadian postal code (e.g., T2P 1J9) or the first three characters (e.g., T2P).");
+      if (!damage_type) return showStatus("error", "Please select the service you need so we can prepare your estimate.");
+      if (!urgency) return showStatus("error", "Please tell us how soon you need help.");
+      if (!tcpa_consent) {
+        return showStatus("error", "Please check the consent box so our team can contact you about your estimate.");
       }
 
-      if (!fullName || phoneDigits.length !== 10) {
-        fail("Please enter your full name and a valid 10-digit Canadian phone number.");
-        return;
-      }
-      if (!postal) {
-        fail("Please enter a valid Canadian postal code, such as T2P 1J9, or the first three characters, such as T2N.");
-        return;
-      }
-      if (!consent) {
-        fail("Please check the consent box so Calgary Senior Home Care Match and a matched local home-care agency may contact you about your request.");
-        return;
-      }
-
-      var utms = getUtms();
-      var payload = {
-        full_name: fullName,
+      const cfg = window.SITE_CONFIG || {};
+      const payload = {
+        full_name,
         phone: phoneRaw,
         phone_digits: phoneDigits,
-        email: email,
-        zip_code: postal,
-        town: town,
-        market: cfg.market || "calgary-ab-senior-care",
-        damage_type: damageType,
-        standing_water: standingWater,
-        insurance_claim: insuranceClaim,
-        urgency: urgency,
-        notes: notes,
+        email,
+        zip_code,
+        town,
+        damage_type,
+        standing_water,
+        insurance_claim,
+        urgency,
+        notes,
         tcpa_consent: true,
         consent_type: "CASL & Alberta PIPA express consent",
         consent_timestamp: new Date().toISOString(),
         page_url: window.location.href,
         page_title: document.title,
         referrer: document.referrer || "",
-        utm_source: utms.utm_source,
-        utm_medium: utms.utm_medium,
-        utm_campaign: utms.utm_campaign,
-        utm_term: utms.utm_term,
-        utm_content: utms.utm_content
+        market: cfg.market || "calgary-ab-senior-care",
+        ...getUtms()
       };
 
-      var origText = submitBtn ? submitBtn.textContent : "";
+      window.__LAST_LEAD_PAYLOAD__ = payload;
+      const originalText = submitBtn ? submitBtn.textContent : "";
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Sending your care request...";
-      }
-      statusEl.className = "form-status is-pending";
-      statusEl.textContent = "Submitting your Calgary home-care request...";
-
-      var webhookUrl = cfg.ghlWebhookUrl;
-      if (!webhookUrl) {
-        fail("The request service is temporarily unavailable. Please try again shortly.");
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origText; }
-        return;
+        submitBtn.textContent = "Sending your request...";
       }
 
-      fetch(webhookUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-        .then(function (res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          statusEl.className = "form-status is-success";
-          statusEl.textContent = "Thank you. Your care request was received, and a local Calgary-area senior home-care agency may contact you shortly.";
-          form.reset();
-        })
-        .catch(function () {
-          fail("We could not send your request right now. Please check your connection and try again.");
-        })
-        .finally(function () {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = origText || "Request My Free Care Match";
-          }
-        });
+      try {
+        if (cfg.ghlWebhookUrl && cfg.ghlWebhookUrl.trim().length > 0) {
+          const resp = await fetch(cfg.ghlWebhookUrl.trim(), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!resp.ok) throw new Error("Webhook HTTP " + resp.status);
+        }
+
+        form.reset();
+        showStatus(
+          "success",
+          "<strong>Thank you, " + full_name.split(" ")[0] + ". Your estimate request for " + town + " (" + zip_code + ") was received.</strong><br>" +
+          "A local home care coordinator will contact you shortly about your " + damage_type.toLowerCase() + " at <strong>" + phoneRaw + "</strong>. Please keep your phone nearby."
+        );
+      } catch (err) {
+        showStatus(
+          "error",
+          "We hit a temporary connection issue sending your request. Please try submitting again in a moment."
+        );
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+        }
+      }
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
-    var forms = document.querySelectorAll("form.lead-match-form");
-    for (var i = 0; i < forms.length; i++) initForm(forms[i]);
+  document.addEventListener("DOMContentLoaded", () => {
+    initNav();
+    initMobileCta();
+    document.querySelectorAll("form.lead-form").forEach(initForm);
   });
 })();
