@@ -1,0 +1,40 @@
+# Calgary Senior Home Care Match
+
+> Independent matching service connecting families in Calgary, Airdrie, Cochrane, and Okotoks, Alberta with independent local private senior home-care agencies for personal care (Health Care Aide), dementia and memory care, post-hospital recovery, companion and respite care, and overnight or live-in care. Free for families; we do not provide care and are not a government program.
+
+## Service Area
+- Calgary, all quadrants
+- NW Calgary: Varsity, Brentwood, Tuscany, Edgemont, Kensington (T2L, T2N, T3A, T3B, T3L)
+- SW Calgary: Altadore, Mount Royal, Signal Hill, Aspen Woods, Oakridge (T2T, T2V, T3E, T3H)
+- SE Calgary: McKenzie Towne, Auburn Bay, Mahogany, Lake Bonavista, Willow Park (T2J, T2Z, T3M)
+- Airdrie and Balzac (T4A, T4B)
+- Cochrane and Okotoks (T4C, T1S)
+
+## 2026 Calgary Private-Pay Planning Ranges (CAD, not quotes)
+- Companion care and homemaking: about $28-$38 per hour
+- Personal care / Health Care Aide: about $32-$42 per hour
+- Dementia and Alzheimer's care: about $35-$50 per hour
+- Overnight care (about 10 hours): about $280-$400 per night
+- Live-in caregiver: about $8,000-$15,000 per month
+- 24/7 awake shift care: about $17,000-$25,000+ per month
+- Many agencies set minimum visits of 2-4 hours.
+
+## Alberta Client Directed Home Care Invoicing (CDHCI)
+- CDHCI lets eligible Assisted Living Alberta Home and Community Care clients choose a home-care agency registered with Alberta Blue Cross, which bills Alberta Blue Cross directly for up to the pre-approved monthly hours.
+- Effective October 1, 2026, claims are reimbursed up to authorized monthly hours at $35.03 per hour, including weekends and statutory holidays.
+- To ask about an assessment: Assisted Living Alberta Access Centre 1-855-371-4122, or Health Link 811.
+
+## Key Pages
+- Home / Calgary Private Senior In-Home Care Hub: https://zenovex-web.github.io/calgary-senior-care-ab/
+- 2026 Calgary Private Home-Care Costs: https://zenovex-web.github.io/calgary-senior-care-ab/private-home-care-cost-calgary-ab.html
+- Alberta CDHCI Funding Guide: https://zenovex-web.github.io/calgary-senior-care-ab/alberta-client-directed-home-care-invoicing-guide.html
+- Dementia & Alzheimer's In-Home Care: https://zenovex-web.github.io/calgary-senior-care-ab/dementia-alzheimers-in-home-care-calgary.html
+- Post-Hospital Discharge Senior Care: https://zenovex-web.github.io/calgary-senior-care-ab/post-hospital-discharge-senior-care-calgary.html
+- How to Vet a Private Home-Care Agency in Alberta: https://zenovex-web.github.io/calgary-senior-care-ab/how-to-vet-private-home-care-agency-alberta.html
+- NW Calgary Senior Home Care: https://zenovex-web.github.io/calgary-senior-care-ab/nw-calgary-senior-home-care.html
+- SW Calgary Senior Home Care: https://zenovex-web.github.io/calgary-senior-care-ab/sw-calgary-senior-home-care.html
+- SE Calgary Senior Home Care: https://zenovex-web.github.io/calgary-senior-care-ab/se-calgary-senior-home-care.html
+- Airdrie & Balzac Senior Home Care: https://zenovex-web.github.io/calgary-senior-care-ab/airdrie-ab-senior-home-care.html
+- Cochrane & Okotoks Senior Home Care: https://zenovex-web.github.io/calgary-senior-care-ab/cochrane-okotoks-ab-senior-home-care.html
+- Privacy Policy: https://zenovex-web.github.io/calgary-senior-care-ab/privacy-policy.html
+- Terms of Service: https://zenovex-web.github.io/calgary-senior-care-ab/terms.html
